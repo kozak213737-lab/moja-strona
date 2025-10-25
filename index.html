@@ -3,46 +3,107 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Audio + obraz po akceptacji cookies</title>
+  <title>Strona z audio i obrazem</title>
   <style>
-    html, body { margin:0; padding:0; height:100%; background:#000; font-family:system-ui,sans-serif; }
-    /* Baner cookies pełny ekran */
-    #cookieOverlay {
-      position:fixed; inset:0; background: rgba(0,0,0,0.85); color:#fff;
-      display:flex; flex-direction:column; justify-content:center; align-items:center;
-      text-align:center; z-index:9999; padding:20px;
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      background: #000;
     }
-    #cookieOverlay.hidden { display:none; }
-    #cookieOverlay .btn {
-      padding:12px 18px; margin:8px; border:none; border-radius:10px; cursor:pointer; font-weight:700;
-    }
-    #acceptBtn { background:#0f62fe; color:white; }
-    #declineBtn { background:transparent; color:#cbd5e1; border:1px solid rgba(255,255,255,0.2); }
 
-    /* Obraz pełny ekran, niewidoczny na początku */
+    /* Obraz na pełny ekran */
     #mainImage {
-      position:fixed; inset:0; width:100%; height:100%; object-fit:cover;
-      opacity:0; transition: opacity 1s ease;
-      z-index:1;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 1;
+      z-index: 1;
     }
-    #mainImage.visible { opacity:1; }
 
+    /* Baner cookies estetyczny */
+    #cookieOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .cookie-card {
+      background: rgba(255,255,255,0.1);
+      padding: 30px 40px;
+      border-radius: 16px;
+      text-align: center;
+      max-width: 500px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+
+    .cookie-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .cookie-card p {
+      font-size: 1rem;
+      margin-bottom: 20px;
+      color: #e0e0e0;
+    }
+
+    .cookie-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-accept {
+      background: #0f62fe;
+      color: #fff;
+    }
+    .btn-accept:hover { background: #0053b3; }
+
+    .btn-decline {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+    .btn-decline:hover { background: rgba(255,255,255,0.1); }
   </style>
 </head>
 <body>
 
+  <!-- Obraz -->
+  <img id="mainImage" src="10.png" alt="Pełnoekranowy obraz">
+
   <!-- Baner cookies -->
   <div id="cookieOverlay">
-    <h1>By korzystać z tej strony musisz zaakceptować pliki cookies</h1>
-    <p>Kliknij "Akceptuję", aby wyświetlić zawartość strony i odtworzyć dźwięk.</p>
-    <div>
-      <button id="declineBtn">Odrzuć</button>
-      <button id="acceptBtn">Akceptuję</button>
+    <div class="cookie-card">
+      <h2>Zaakceptuj pliki cookies</h2>
+      <p>Zaakceptuj pliki cookies, by móc korzystać z całej strony.</p>
+      <div class="cookie-actions">
+        <button id="declineBtn" class="btn btn-decline">Odrzuć</button>
+        <button id="acceptBtn" class="btn btn-accept">Akceptuję</button>
+      </div>
     </div>
   </div>
-
-  <!-- Obraz 10.png -->
-  <img id="mainImage" src="10.png" alt="Pełnoekranowy obraz">
 
   <script>
     const COOKIE_NAME = 'cookiesAccepted_v1';
@@ -52,24 +113,23 @@
     const overlay = document.getElementById('cookieOverlay');
     const acceptBtn = document.getElementById('acceptBtn');
     const declineBtn = document.getElementById('declineBtn');
-    const mainImage = document.getElementById('mainImage');
 
-    // przygotuj audio
+    // Przygotuj audio
     const audio = new Audio(AUDIO_FILE);
     audio.loop = true;
     audio.volume = 1.0;
     audio.preload = 'auto';
     audio.playsInline = true;
 
-    function setCookie(name, value, days){
+    function setCookie(name,value,days){
       const d = new Date();
       d.setTime(d.getTime() + (days*24*60*60*1000));
-      document.cookie = name + "=" + encodeURIComponent(value) + ";expires=" + d.toUTCString() + ";path=/;SameSite=Lax";
+      document.cookie = name+"="+encodeURIComponent(value)+";expires="+d.toUTCString()+";path=/;SameSite=Lax";
     }
     function getCookie(name){
       const decoded = decodeURIComponent(document.cookie);
       const ca = decoded.split(';');
-      const key = name + "=";
+      const key = name+"=";
       for(let c of ca){
         while(c.charAt(0) === ' ') c = c.substring(1);
         if(c.indexOf(key) === 0) return c.substring(key.length);
@@ -77,11 +137,12 @@
       return null;
     }
 
+    function hideOverlay(){ overlay.style.display='none'; }
+
     function showContent(){
-      overlay.classList.add('hidden');
-      mainImage.classList.add('visible');
+      hideOverlay();
       audio.play().catch(err=>{
-        console.warn('Autoplay zablokowany. Kliknij w stronę, aby odtworzyć audio.', err);
+        console.warn('Autoplay zablokowany — kliknij w stronę, aby odtworzyć audio.', err);
       });
     }
 
@@ -91,16 +152,19 @@
     });
 
     declineBtn.addEventListener('click', ()=>{
-      alert('Nie udzielono zgody. Strona pozostaje zablokowana.');
+      alert('Nie udzielono zgody, ale strona działa dalej.');
+      hideOverlay();
+      audio.play().catch(()=>{});
     });
 
     // jeśli zgoda już była
     document.addEventListener('DOMContentLoaded', ()=>{
       if(getCookie(COOKIE_NAME) === '1'){
         showContent();
+      } else {
+        audio.play().catch(()=>{});
       }
     });
   </script>
-
 </body>
 </html>
