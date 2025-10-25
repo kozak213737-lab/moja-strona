@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Strona z audio i obrazem</title>
+  <title>Strona z obrazem i audio po akceptacji cookies</title>
   <style>
     html, body {
       margin: 0;
@@ -13,18 +13,20 @@
       background: #000;
     }
 
-    /* Obraz na pełny ekran */
+    /* Obraz pełnoekranowy, niewidoczny na początku */
     #mainImage {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 1;
+      opacity: 0;
+      transition: opacity 1s ease;
       z-index: 1;
     }
+    #mainImage.visible { opacity: 1; }
 
-    /* Baner cookies estetyczny */
+    /* Baner cookies */
     #cookieOverlay {
       position: fixed;
       inset: 0;
@@ -86,6 +88,7 @@
       border: 1px solid rgba(255,255,255,0.5);
     }
     .btn-decline:hover { background: rgba(255,255,255,0.1); }
+
   </style>
 </head>
 <body>
@@ -113,8 +116,9 @@
     const overlay = document.getElementById('cookieOverlay');
     const acceptBtn = document.getElementById('acceptBtn');
     const declineBtn = document.getElementById('declineBtn');
+    const mainImage = document.getElementById('mainImage');
 
-    // Przygotuj audio
+    // przygotuj audio
     const audio = new Audio(AUDIO_FILE);
     audio.loop = true;
     audio.volume = 1.0;
@@ -126,6 +130,7 @@
       d.setTime(d.getTime() + (days*24*60*60*1000));
       document.cookie = name+"="+encodeURIComponent(value)+";expires="+d.toUTCString()+";path=/;SameSite=Lax";
     }
+
     function getCookie(name){
       const decoded = decodeURIComponent(document.cookie);
       const ca = decoded.split(';');
@@ -137,12 +142,11 @@
       return null;
     }
 
-    function hideOverlay(){ overlay.style.display='none'; }
-
     function showContent(){
-      hideOverlay();
+      overlay.style.display='none';
+      mainImage.classList.add('visible');
       audio.play().catch(err=>{
-        console.warn('Autoplay zablokowany — kliknij w stronę, aby odtworzyć audio.', err);
+        console.warn('Autoplay zablokowany. Kliknij w stronę, aby odtworzyć audio.', err);
       });
     }
 
@@ -152,19 +156,17 @@
     });
 
     declineBtn.addEventListener('click', ()=>{
-      alert('Nie udzielono zgody, ale strona działa dalej.');
-      hideOverlay();
-      audio.play().catch(()=>{});
+      alert('Nie udzielono zgody, ale strona pozostaje dostępna.');
+      overlay.style.display='none';
     });
 
-    // jeśli zgoda już była
+    // jeśli zgoda już była wcześniej
     document.addEventListener('DOMContentLoaded', ()=>{
       if(getCookie(COOKIE_NAME) === '1'){
         showContent();
-      } else {
-        audio.play().catch(()=>{});
       }
     });
+
   </script>
 </body>
 </html>
